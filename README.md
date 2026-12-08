@@ -8,7 +8,8 @@ Mengelola peminjaman kamera digital: tambah kamera, lihat detail, ubah status (t
 
 ## Arsitektur
 
-Client -> API Gateway -> Lambda (Python) -> S3. Lambda memakai IAM `LabRole` untuk akses bucket.
+Client -> Lambda Function URL -> Lambda (Python) -> S3. Lambda memakai IAM `LabRole` untuk akses bucket.
+DynamoDB dan API Gateway tidak diizinkan di Learner Lab ini.
 Diagram: `docs/architecture.png` (tambahkan setelah dibuat di draw.io).
 
 Catatan: penyimpanan memakai S3 karena DynamoDB tidak diizinkan di Learner Lab ini.
@@ -68,3 +69,25 @@ Body untuk request 3 (PUT):
 ```
 
 Screenshot hasil tiap request disimpan di `docs/evidence/`.
+
+## Layanan AWS yang digunakan
+
+| Layanan                                 | Peran                                                  |
+| --------------------------------------- | ------------------------------------------------------ |
+| Lambda Function URL                     | Endpoint HTTPS publik (Auth NONE)                      |
+| AWS Lambda `digicam-crud` (Python 3.12) | Logika CRUD dan routing                                |
+| Amazon S3 `digicam-loan-544527`         | Penyimpanan data, satu JSON per kamera. Privat, SSE-S3 |
+| IAM `LabRole`                           | Izin Lambda ke S3                                      |
+| CloudWatch Logs                         | Log eksekusi Lambda                                    |
+
+## Deployment
+
+Langkah lengkap ada di `docs/deployment-plan.md`: buat bucket S3, buat Lambda (role `LabRole`, env var `BUCKET_NAME`), buat Function URL, lalu uji dengan Postman.
+
+## Cleanup
+
+Dilakukan setelah bukti pengujian dan video selesai: hapus Function URL, hapus Lambda `digicam-crud`, kosongkan lalu hapus bucket S3, dan hapus log group `/aws/lambda/digicam-crud` di CloudWatch.
+
+## Pengujian
+
+Bukti pengujian (API, persistensi, keamanan, failure/recovery) ada di `docs/evidence/`.
