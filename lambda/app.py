@@ -1,7 +1,7 @@
 """Lambda handler untuk API peminjaman digicam (CRUD ke S3).
 
 Setiap kamera disimpan sebagai satu file JSON: cameras/<cameraId>.json
-Dipanggil oleh API Gateway (REST API, Lambda proxy integration).
+Dipanggil oleh Lambda Function URL.
 """
 import json
 import os
@@ -13,7 +13,6 @@ import boto3
 from botocore.exceptions import ClientError
 
 BUCKET = os.environ.get("BUCKET_NAME")
-print("DEBUG BUCKET:", BUCKET)
 if not BUCKET:
     raise RuntimeError("BUCKET_NAME tidak terbaca. Env keys: " + ", ".join(os.environ.keys()))
 s3 = boto3.client("s3")
@@ -147,4 +146,5 @@ def lambda_handler(event, context):
             return delete_camera(camera_id)
         return response(405, {"error": "route tidak didukung"})
     except ClientError as e:
-        return response(500, {"error": "kesalahan server", "detail": str(e)})
+        print("ERROR:", e)  # detail hanya di CloudWatch Logs
+        return response(500, {"error": "kesalahan server"})
