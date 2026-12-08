@@ -1,0 +1,2 @@
+# boto3 sudah tersedia di runtime Lambda Python; dipasang hanya untuk pengujian lokal
+boto3
