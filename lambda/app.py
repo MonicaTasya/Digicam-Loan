@@ -14,7 +14,7 @@ from botocore.exceptions import ClientError
 
 BUCKET = os.environ.get("BUCKET_NAME")
 if not BUCKET:
-    raise RuntimeError("BUCKET_NAME tidak terbaca. Env keys: " + ", ".join(os.environ.keys()))
+    raise RuntimeError("Environment variable BUCKET_NAME belum diisi")
 s3 = boto3.client("s3")
 
 VALID_STATUS = {"available", "borrowed"}
